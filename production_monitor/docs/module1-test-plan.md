@@ -31,9 +31,9 @@ The four required additional test files are in the repository:
 ## Results log
 
 For every test, record the test file, purpose, expected result, actual result, PASS/FAIL, and defect ID (if any). Do not mark a test PASS until it has actually 
-| Test File | Actual Result | PASS/FAIL | Defect ID |
-|---|---|---|---|
-| perfect_hours.csv | 24 records accepted; OEE calculation not yet verified | PARTIAL | - |
-| class_limits.csv | 24 records accepted; OEE class limits not yet verified | PARTIAL | - |
-| zero_output.csv | 24 records accepted successfully | PASS | - |
-| invalid_records.csv | Rejected at line 3 with the expected error | PASS | - |
+| Test File | Purpose | Expected Result | Actual Result | PASS/FAIL | Defect ID |
+|---|---|---|---|---|---|
+| perfect_hours.csv | Test perfect production | 24 records accepted; OEE 100.00% | 24 records accepted; OEE not yet calculated | PARTIAL | - |
+| class_limits.csv | Test OEE class limits | OEE values of 85.00% and 60.00% | 24 records accepted; OEE limits not yet verified | PARTIAL | - |
+| zero_output.csv | Test zero production and zero good units | All 24 records accepted | 24 records accepted successfully | PASS | - |
+| invalid_records.csv | Test good units exceeding total units | Reject at line 3 | Rejected at line 3 with expected error | PASS | - |
