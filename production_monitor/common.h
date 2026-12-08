@@ -23,6 +23,14 @@ typedef struct {
     int total_units;
     int good_units;
     double energy_kWh;
+
+    /* Calculated values (filled by Module 2 - analysis.c) */
+    double run_time_min;
+    double availability;     /* 0..1 */
+    double performance;      /* 0..1 */
+    double quality;          /* 0..1 */
+    double oee_pct;          /* 0..100 */
+    double kWh_per_unit;
 } Record;
 
 #endif /* COMMON_H */
