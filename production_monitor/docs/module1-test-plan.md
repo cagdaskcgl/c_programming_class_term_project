@@ -30,4 +30,10 @@ The four required additional test files are in the repository:
 
 ## Results log
 
-For every test, record the test file, purpose, expected result, actual result, PASS/FAIL, and defect ID (if any). Do not mark a test PASS until it has actually been run against the integrated program.
+For every test, record the test file, purpose, expected result, actual result, PASS/FAIL, and defect ID (if any). Do not mark a test PASS until it has actually 
+| Test File | Actual Result | PASS/FAIL | Defect ID |
+|---|---|---|---|
+| perfect_hours.csv | 24 records accepted; OEE calculation not yet verified | PARTIAL | - |
+| class_limits.csv | 24 records accepted; OEE class limits not yet verified | PARTIAL | - |
+| zero_output.csv | 24 records accepted successfully | PASS | - |
+| invalid_records.csv | Rejected at line 3 with the expected error | PASS | - |
