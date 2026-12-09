@@ -4,7 +4,7 @@
 #include "common.h"
 
 /*
- * Proposed Module 1 interface — confirm with the Module 1 leader/team
+ * Module 1 interface  
  * before the implementation is merged.
  *
  * filename: input CSV path
