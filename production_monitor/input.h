@@ -5,7 +5,6 @@
 
 /*
  * Module 1 interface  
- * before the implementation is merged.
  *
  * filename: input CSV path
  * records: caller-owned array with capacity MAX_RECORDS
