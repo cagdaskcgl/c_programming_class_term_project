@@ -2,6 +2,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <errno.h>
+#include <limits.h>
+#include <math.h>
 #include "input.h"
 
 #define LINE_BUF_SIZE 256   /* max length of one CSV line */
@@ -22,6 +25,53 @@ static void trim_trailing_whitespace(char *line) {
     while (len > 0 && isspace((unsigned char)line[len - 1])) {
         line[--len] = '\0';
     }
+}
+
+/* Reads a whole number and moves *p after it. Returns 0 if it is not valid. */
+static int parse_int(const char **p, int *out) {
+    char *end;
+    errno = 0;
+    long v = strtol(*p, &end, 10);
+    if (end == *p || errno == ERANGE || v < INT_MIN || v > INT_MAX) {
+        return 0;
+    }
+    *out = (int)v;
+    *p = end;
+    return 1;
+}
+
+/* Reads a decimal number and moves *p after it. Rejects nan and inf. */
+static int parse_double(const char **p, double *out) {
+    char *end;
+    double v = strtod(*p, &end);
+    if (end == *p || !isfinite(v)) {
+        return 0;
+    }
+    *out = v;
+    *p = end;
+    return 1;
+}
+
+/* Skips spaces and one comma. Returns 0 if there is no comma. */
+static int skip_comma(const char **p) {
+    while (isspace((unsigned char)**p)) {
+        (*p)++;
+    }
+    if (**p != ',') {
+        return 0;
+    }
+    (*p)++;
+    return 1;
+}
+
+/* Reads exactly 5 fields. Returns 0 for missing, extra or non-numeric fields. */
+static int parse_line(const char *line, Record *rec) {
+    const char *p = line;
+    return parse_int(&p, &rec->hour) && skip_comma(&p) &&
+           parse_double(&p, &rec->downtime_min) && skip_comma(&p) &&
+           parse_int(&p, &rec->total_units) && skip_comma(&p) &&
+           parse_int(&p, &rec->good_units) && skip_comma(&p) &&
+           parse_double(&p, &rec->energy_kWh) && *p == '\0';
 }
 
 /*
@@ -46,6 +96,7 @@ int read_records(const char *filename, Record records[], int *count) {
     char line[LINE_BUF_SIZE];
     int line_num = 0;       /* physical line number in the file */
     int prev_hour = -1;     /* used to check that hour increases */
+    int blank_line_num = 0; /* first blank line, 0 if there is none */
 
     /* Line 1 must be the header line */
     if (fgets(line, sizeof(line), fp) == NULL) {
@@ -60,14 +111,15 @@ int read_records(const char *filename, Record records[], int *count) {
         line_num++;
         trim_trailing_whitespace(line);
 
-        /* A blank line is allowed only at the end of the file */
+        /* Blank lines are allowed only at the end of the file */
         if (is_blank_line(line)) {
-            int next_ch = fgetc(fp);
-            if (next_ch == EOF) {
-                break;
+            if (blank_line_num == 0) {
+                blank_line_num = line_num;
             }
-            ungetc(next_ch, fp);
-            fprintf(stderr, "ERROR: invalid record at line %d\n", line_num);
+            continue;
+        }
+        if (blank_line_num != 0) {
+            fprintf(stderr, "ERROR: invalid record at line %d\n", blank_line_num);
             fclose(fp);
             return 0;
         }
@@ -79,19 +131,9 @@ int read_records(const char *filename, Record records[], int *count) {
             return 0;
         }
 
-        /* Parse the 5 fields. %c catches extra characters/fields. */
-        Record rec;
-        char extra;
-        int parsed = sscanf(line, "%d,%lf,%d,%d,%lf%c",
-                            &rec.hour,
-                            &rec.downtime_min,
-                            &rec.total_units,
-                            &rec.good_units,
-                            &rec.energy_kWh,
-                            &extra);
-
         /* Missing field, extra field or non-numeric value */
-        if (parsed != 5) {
+        Record rec = {0};
+        if (!parse_line(line, &rec)) {
             fprintf(stderr, "ERROR: invalid record at line %d\n", line_num);
             fclose(fp);
             return 0;
@@ -105,8 +147,8 @@ int read_records(const char *filename, Record records[], int *count) {
         }
 
         /* R2: downtime must be 0..60 minutes */
-        if (rec.downtime_min < -DECIMAL_TOLERANCE ||
-            rec.downtime_min > PLANNED_MINUTES_PER_HOUR + DECIMAL_TOLERANCE) {
+        if (rec.downtime_min < 0.0 ||
+            rec.downtime_min > PLANNED_MINUTES_PER_HOUR) {
             fprintf(stderr, "ERROR: invalid record at line %d\n", line_num);
             fclose(fp);
             return 0;
@@ -120,7 +162,7 @@ int read_records(const char *filename, Record records[], int *count) {
         }
 
         /* R2: energy not negative */
-        if (rec.energy_kWh < -DECIMAL_TOLERANCE) {
+        if (rec.energy_kWh < 0.0) {
             fprintf(stderr, "ERROR: invalid record at line %d\n", line_num);
             fclose(fp);
             return 0;
@@ -143,9 +185,9 @@ int read_records(const char *filename, Record records[], int *count) {
 
     fclose(fp);
 
-    /* R1: at least MIN_RECORDS (24) hourly records are required */
-    if (*count < MIN_RECORDS) {
-        fprintf(stderr, "ERROR: invalid record at line %d\n", line_num + 1);
+    /* A file with no data records cannot give a report */
+    if (*count == 0) {
+        fprintf(stderr, "ERROR: invalid record at line 2\n");
         return 0;
     }
 
