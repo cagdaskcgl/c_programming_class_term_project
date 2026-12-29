@@ -1,5 +1,14 @@
-production_monitor: main.c input.c analysis.c control.c common.h input.h analysis.h control.h
-	gcc -Wall -Wextra -std=c99 main.c input.c analysis.c control.c -o production_monitor
+CC = gcc
+CFLAGS = -Wall -Wextra -std=c99 -pedantic
+TARGET = production_monitor
+SOURCES = main.c input.c analysis.c control.c report.c
+HEADERS = common.h input.h analysis.h control.h report.h
+
+.PHONY: all clean
+all: $(TARGET)
+
+$(TARGET): $(SOURCES) $(HEADERS)
+	$(CC) $(CFLAGS) $(SOURCES) -o $(TARGET) -lm
 
 clean:
-	rm -f production_monitor production_monitor.exe
+	rm -f $(TARGET) $(TARGET).exe *.o
