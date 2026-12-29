@@ -33,7 +33,7 @@ The four required additional test files are in the repository:
 For every test, record the test file, purpose, expected result, actual result, PASS/FAIL, and defect ID (if any). Do not mark a test PASS until it has actually 
 | Test File | Purpose | Expected Result | Actual Result | PASS/FAIL | Defect ID |
 |---|---|---|---|---|---|
-| perfect_hours.csv | Test perfect production | 24 records accepted; OEE 100.00% | 24 records accepted; OEE not yet calculated | PARTIAL | - |
-| class_limits.csv | Test OEE class limits | OEE values of 85.00% and 60.00% | 24 records accepted; OEE limits not yet verified | PARTIAL | - |
+| perfect_hours.csv | Test perfect production | 24 records accepted; OEE 100.00% | 24 records accepted; OEE 100.00% for every hour | PASS | - |
+| class_limits.csv | Test OEE class limits | OEE values of 85.00% and 60.00% | 24 records accepted; OEE 85.00% and 60.00% | PASS | - |
 | zero_output.csv | Test zero production and zero good units | All 24 records accepted | 24 records accepted successfully | PASS | - |
 | invalid_records.csv | Test good units exceeding total units | Reject at line 3 | Rejected at line 3 with expected error | PASS | - |
