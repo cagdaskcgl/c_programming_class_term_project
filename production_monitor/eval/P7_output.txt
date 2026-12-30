@@ -1,0 +1,18 @@
+PRODUCTION LINE OEE AND ENERGY REPORT
+Planned time: 60 min per hour, ideal cycle time: 30 s
+Hour,Avail_pct,Perf_pct,Quality_pct,OEE_pct,kWh_per_unit,Class,Energy
+6,100.00,100.00,85.00,85.00,0.50,WORLD_CLASS,HIGH
+7,100.00,100.00,60.00,60.00,0.28,FAIR,OK
+8,75.00,88.89,95.00,63.33,0.29,FAIR,OK
+9,0.00,0.00,0.00,0.00,0.00,POOR,NO_OUTPUT
+10,50.00,66.67,95.00,31.67,0.32,POOR,OK
+11,100.00,98.33,98.31,96.67,0.26,WORLD_CLASS,OK
+SUMMARY
+Total units: 478, good units: 404
+Total energy: 137.00 kWh
+Energy per good unit: 0.34 kWh
+Average OEE: 56.11 %
+Best hour: 11 (OEE 96.67 %)
+Worst hour: 9 (OEE 0.00 %)
+Class counts: WORLD_CLASS=2, FAIR=2, POOR=2
+High energy hours: 1, no output hours: 1
