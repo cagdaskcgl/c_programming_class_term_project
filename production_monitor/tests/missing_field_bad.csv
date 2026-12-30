@@ -1,0 +1,3 @@
+hour,downtime_min,total_units,good_units,energy_kWh
+0,5,100,95,30.0
+1,5,100,95
