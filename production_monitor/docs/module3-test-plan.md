@@ -58,4 +58,4 @@ make
 ./production_monitor tests/control_limits.csv output.txt
 ```
 
-The class and energy flag of each hour are the last two columns of the table in `output.txt`.
+The report is written to `output.txt`.
